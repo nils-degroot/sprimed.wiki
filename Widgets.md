@@ -2,140 +2,59 @@
 
 ![](./widgets.png)
 
-Init lua returns all the widget in a table. call this if you're planning on
-using all the widgets. Otherwise, you can call each widget individually.
+Widgets contain two parts. The base and the style.
 
-A individual widget contains at least two attributes:
+## Base
 
-- `config` The default configuration for the widget
-- `widget` A method that returns the actual widget. Has one argument for a
-  custom config. Will be the default config is left `nil`
+A widget base usually contains a watch widget containing some text, to be
+embedded in the style.
 
-```lua
--- Include widgets
-local mem_widget = require("src.widgets.mem")
+Configuration is specific per base widget.
 
--- Configure
-local mem_config = mem_widget.config
-mem_config.bg_left = "#00ff00"
+A base widget should always contain the following methods:
 
--- Render the widget
-mem_widget.widget(mem_config)
-```
+- `new(configuration)` Constructor for a base widget.
+  [Explained here](https://www.lua.org/pil/16.1.html)
+- `render_inner()` Returns the inner widget.
 
-## Battery
+### Battery
 
-Shows the percentage of battery left.
+Returns the battery percentage. Requires `acpi` to be installed
 
-Requires acpi to be installed.
+[Source](https://github.com/nils-degroot/sprimed/blob/master/widgets/base/battery.lua).
 
-### Default config
+### Clock
 
-```lua
-local config = {
-    -- Icon
-    ["icon"] = "",
-    ["bg_left"] = beautiful.bg_focus,
-    ["icon_margin_left"] = 5,
-    ["icon_margin_right"] = 5,
-    -- Text
-    ["bg_right"] = beautiful.bg_dark,
-    ["text_margin_left"] = 5,
-    ["text_margin_right"] = 5,
-    -- Etc
-    ["timeout"] = 15
-}
-```
+Return a text clock.
 
-## Clock
+[Source](https://github.com/nils-degroot/sprimed/blob/master/widgets/base/clock.lua).
 
-Shows the time as text
+### Df
 
-### Default config
+Return the space free on the main disk.
 
-```lua
-local config = {
-    -- Icon
-    ["icon"] = " ",
-    ["bg_left"] = beautiful.bg_focus,
-    ["icon_margin_left"] = 5,
-    ["icon_margin_right"] = 2,
-    -- Text
-    ["bg_right"] = beautiful.bg_dark,
-    ["text_margin_left"] = 0,
-    ["text_margin_right"] = 0,
-}
-```
+[Source](https://github.com/nils-degroot/sprimed/blob/master/widgets/base/df.lua)
 
-## Df
+### Mem
 
-Shows the gig left on the main disk.
+Returns the percentage of memory used and the total amount used.
 
-### Default config
+[Source](https://github.com/nils-degroot/sprimed/blob/master/widgets/base/mem.lua)
 
-```lua
-local config = {
-    -- Icon
-    ["icon"] = " ",
-    ["bg_left"] = beautiful.bg_focus,
-    ["icon_margin_left"] = 5,
-    ["icon_margin_right"] = 2,
-    -- Text
-    ["bg_right"] = beautiful.bg_dark,
-    ["text_margin_left"] = 5,
-    ["text_margin_right"] = 5,
-    -- Etc
-    ["timeout"] = 60
-}
-```
+### Mpd
 
-## Mem
+Returns the current song playing with mpd. Requires `mpd` and `mpc` to be installed
 
-Shows the current memory used
+[Source](https://github.com/nils-degroot/sprimed/blob/master/widgets/base/mpd.lua)
 
-### Default config
+## Style
 
-```lua
-local config = {
-    -- Icon
-    ["icon"] = " ",
-    ["bg_left"] = beautiful.bg_focus,
-    ["icon_margin_left"] = 5,
-    ["icon_margin_right"] = 2,
-    -- Text
-    ["bg_right"] = beautiful.bg_dark,
-    ["text_margin_left"] = 5,
-    ["text_margin_right"] = 5,
-    -- Etc
-    ["timeout"] = 60
-}
-```
+A style wraps the base of a widget to a wanted format. Currently one style
+exists as shown above.
 
-## Mpd
+For end to end user cases the style could be configured accordingly.
 
-Shows the current song and if it is playing.
+A style should always have the following methods:
 
-Requires mpd and mpc to be installed.
-
-### Default config
-
-```lua
-local config = {
-    -- Left block
-    ["icon"] = " ",
-    ["bg_left"] = beautiful.bg_focus,
-    ["icon_margin_left"] = 5,
-    ["icon_margin_right"] = 2,
-    -- Text
-    ["bg_right"] = beautiful.bg_dark,
-    ["text_margin_left"] = 5,
-    ["text_margin_right"] = 5,
-    -- Inner icons
-    ["icon_playing"] = "契 ",
-    ["icon_paused"] = " ",
-    ["icon_stopped"] = "",
-    -- Etc
-    ["timeout"] = 10,
-    ["hide_when_stopped"] = true
-}
-```
+- `new(config)` Constructor for the style.
+- `render()` Render the entire widget.
